@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Fireside Bistro — Order Online</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* small custom scrollbar for cart */
+    .scrollbar::-webkit-scrollbar { height: 8px; width: 8px; }
+    .scrollbar::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.2); border-radius: 8px; }
+  </style>
+</head>
+<body class="bg-gray-50 font-sans antialiased">
+  <main class="min-h-screen flex items-center justify-center p-6">
+    <section aria-label="Restaurant landing and ordering" class="w-full max-w-5xl bg-white rounded-2xl shadow-lg overflow-hidden grid grid-cols-1 md:grid-cols-3">
+      <!-- Left: Visual / Branding -->
+      <div class="md:col-span-1 bg-[url('https://images.unsplash.com/photo-1600891964599-f61ba0e24092?q=80&w=1200&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e5413b6ecb9f3f6ef2b6fc6a1ff1c93')] bg-cover bg-center p-6 flex flex-col justify-between">
+        <div>
+          <div class="inline-flex items-center gap-3 bg-white/30 backdrop-blur rounded-full px-3 py-1">
+            <svg class="w-6 h-6 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 2v20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path><path d="M5 8h14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            <span class="text-sm text-white font-semibold">Fireside Bistro</span>
+          </div>
+        </div>
+        <div class="mt-6 text-white">
+          <h1 class="text-2xl md:text-3xl font-bold leading-tight">Seasonal Flavors, Fired to Perfection</h1>
+          <p class="mt-3 text-sm opacity-90">Handcrafted dishes made from locally-sourced ingredients. Quick pickup or reliable delivery.</p>
+          <div class="mt-5 flex gap-3">
+            <button id="orderNowBtn" class="bg-white text-red-600 font-semibold px-4 py-2 rounded-lg shadow hover:scale-105 transition">Order Now</button>
+            <a href="#" class="bg-transparent border border-white/60 text-white px-4 py-2 rounded-lg text-sm hover:bg-white/10 transition">View Menu</a>
+          </div>
+          <div class="mt-6 text-xs opacity-90">
+            <div>Open today: 11:00 AM — 10:00 PM</div>
+            <div class="mt-2">Free delivery on orders $25+</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Menu & Cart (single unified area) -->
+      <div class="md:col-span-2 p-6">
+        <div class="flex items-start justify-between">
+          <div>
+            <h2 class="text-lg font-semibold text-gray-800">Popular Dishes</h2>
+            <p class="text-sm text-gray-500 mt-1">Tap items to add to your order. Customize quantity in the cart.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <div id="cartButton" class="relative bg-gray-100 px-3 py-2 rounded-lg cursor-pointer hover:bg-gray-200">
+              <svg class="w-6 h-6 text-gray-700" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3h2l1 5h13l1-5h-17z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path><path d="M16 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM8 21a1 1 0 1 0 0-2 1 1 0 0 0 0 2z" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+              <span id="cartCount" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-semibold rounded-full px-2">0</span>
+            </div>
+            <button id="checkoutQuick" class="bg-red-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-red-700">Checkout</button>
+          </div>
+        </div>
+
+        <div class="mt-5 grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <!-- Menu list -->
+          <div class="space-y-4">
+            <!-- Each item card (data from JS) -->
+            <template id="menuItemTemplate">
+              <div class="flex items-center justify-between p-4 border rounded-lg">
+                <div class="flex items-center gap-4">
+                  <img class="w-20 h-16 object-cover rounded-md" src="" alt="">
+                  <div>
+                    <h3 class="text-sm font-semibold text-gray-800"></h3>
+                    <p class="text-xs text-gray-500 mt-1"></p>
+                    <div class="text-sm font-medium text-gray-700 mt-2"></div>
+                  </div>
+                </div>
+                <div class="flex flex-col items-end gap-2">
+                  <button class="addBtn bg-red-600 text-white px-3 py-1 rounded-md text-sm hover:bg-red-700">Add</button>
+                  <div class="text-xs text-gray-500">Est. 15-25 min</div>
+                </div>
+              </div>
+            </template>
+
+            <!-- Placeholder while JS populates -->
+            <div id="menuList" class="space-y-3"></div>
+          </div>
+
+          <!-- Cart panel -->
+          <div class="bg-gray-50 p-4 rounded-lg border h-full flex flex-col">
+            <h3 class="text-sm font-semibold text-gray-800">Your Order</h3>
+            <p class="text-xs text-gray-500 mt-1">Review items, adjust quantities, and checkout securely.</p>
+
+            <div id="cartItems" class="mt-3 overflow-y-auto scrollbar space-y-3 flex-1">
+              <div class="text-sm text-gray-400">Cart is empty. Add items to begin.</div>
+            </div>
+
+            <div class="mt-4 border-t pt-4">
+              <div class="flex items-center justify-between text-sm text-gray-700">
+                <span>Subtotal</span>
+                <span id="subtotal">$0.00</span>
+              </div>
+              <div class="flex items-center justify-between text-sm text-gray-700 mt-2">
+                <span>Estimated Delivery</span>
+                <span id="deliveryFee">$3.99</span>
+              </div>
+              <div class="flex items-center justify-between text-lg font-semibold text-gray-900 mt-3">
+                <span>Total</span>
+                <span id="total">$0.00</span>
+              </div>
+              <div class="mt-4 flex gap-3">
+                <button id="openCheckout" class="flex-1 bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700">Checkout</button>
+                <button id="clearCart" class="bg-white border px-4 py-2 rounded-lg hover:bg-gray-100">Clear</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Checkout Modal (hidden initially) -->
+        <div id="checkoutModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center p-4">
+          <div class="bg-white rounded-xl w-full max-w-2xl p-6">
+            <div class="flex items-start justify-between">
+              <div>
+                <h3 class="text-lg font-semibold">Checkout</h3>
+                <p class="text-sm text-gray-500 mt-1">Complete your order and we'll handle the rest.</p>
+              </div>
+              <button id="closeModal" class="text-gray-400 hover:text-gray-700">&times;</button>
+            </div>
+
+            <form id="orderForm" class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="text-xs text-gray-600">Full name</label>
+                <input name="name" required class="mt-1 w-full border rounded-md px-3 py-2" placeholder="e.g., Alex Rivera">
+              </div>
+              <div>
+                <label class="text-xs text-gray-600">Phone</label>
+                <input name="phone" required class="mt-1 w-full border rounded-md px-3 py-2" placeholder="(555) 555-5555">
+              </div>
+              <div class="md:col-span-2">
+                <label class="text-xs text-gray-600">Delivery address</label>
+                <input name="address" required class="mt-1 w-full border rounded-md px-3 py-2" placeholder="Street, City, ZIP">
+              </div>
+              <div>
+                <label class="text-xs text-gray-600">Payment method</label>
+                <select name="payment" class="mt-1 w-full border rounded-md px-3 py-2">
+                  <option>Card on delivery</option>
+                  <option>Credit/Debit Card</option>
+                  <option>Apple Pay / Google Pay</option>
+                </select>
+              </div>
+              <div>
+                <label class="text-xs text-gray-600">Delivery notes</label>
+                <input name="notes" class="mt-1 w-full border rounded-md px-3 py-2" placeholder="Leave at door, buzzer, etc.">
+              </div>
+
+              <div class="md:col-span-2 flex items-center justify-between mt-2">
+                <div class="text-sm text-gray-700">Total: <span id="modalTotal" class="font-semibold">$0.00</span></div>
+                <div class="flex gap-3">
+                  <button type="button" id="modalCancel" class="px-4 py-2 rounded-md border">Cancel</button>
+                  <button type="submit" class="px-4 py-2 rounded-md bg-red-600 text-white">Place Order</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Small confirmation toast -->
+        <div id="toast" class="fixed bottom-6 right-6 bg-green-600 text-white px-4 py-2 rounded-md shadow hidden"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Menu data
+    const menu = [
+      { id: 'm1', name: 'Smoked BBQ Chicken', desc: 'Slow-smoked chicken with house BBQ glaze.', price: 14.99, img: 'https://images.unsplash.com/photo-1600891964599-f61ba0e24092?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=9e5413b6ecb9f3f6ef2b6fc6a1ff1c93' },
+      { id: 'm2', name: 'Herbed Veggie Plate', desc: 'Seasonal roasted vegetables with chimichurri.', price: 11.50, img: 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=37d9e749b7f4535f071c9e9f485d2a44' },
+      { id: 'm3', name: 'Truffle Mushroom Pasta', desc: 'Creamy pasta tossed with roasted mushrooms.', price: 16.25, img: 'https://images.unsplash.com/photo-1547592180-6e5d8c9e3d9f?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=9302f3adef2c02ab0b47f3d3f2c60d58' },
+      { id: 'm4', name: 'Citrus Salmon Bowl', desc: 'Pan-seared salmon with citrus glaze & rice.', price: 17.75, img: 'https://images.unsplash.com/photo-1612197526995-7e5db0fc9f60?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=22a656e6b0af6f9adf6cc5efb8c7b9c4' },
+    ];
+
+    // Cart state
+    let cart = [];
+    const DELIVERY_FEE = 3.99;
+
+    // DOM refs
+    const menuList = document.getElementById('menuList');
+    const menuTemplate = document.getElementById('menuItemTemplate');
+    const cartItems = document.getElementById('cartItems');
+    const cartCount = document.getElementById('cartCount');
+    const subtotalEl = document.getElementById('subtotal');
+    const totalEl = document.getElementById('total');
+    const deliveryFeeEl = document.getElementById('deliveryFee');
+    const openCheckout = document.getElementById('openCheckout');
+    const checkoutModal = document.getElementById('checkoutModal');
+    const closeModal = document.getElementById('closeModal');
+    const modalCancel = document.getElementById('modalCancel');
+    const orderForm = document.getElementById('orderForm');
+    const modalTotal = document.getElementById('modalTotal');
+    const toast = document.getElementById('toast');
+    const orderNowBtn = document.getElementById('orderNowBtn');
+    const checkoutQuick = document.getElementById('checkoutQuick');
+    const cartButton = document.getElementById('cartButton');
+    const clearCartBtn = document.getElementById('clearCart');
+
+    // Initialize menu
+    function renderMenu() {
+      menu.forEach(item => {
+        const tpl = menuTemplate.content.cloneNode(true);
+        const img = tpl.querySelector('img');
+        const title = tpl.querySelector('h3');
+        const desc = tpl.querySelector('p');
+        const price = tpl.querySelector('div.text-sm.font-medium');
+        const btn = tpl.querySelector('.addBtn');
+
+        img.src = item.img;
+        img.alt = item.name;
+        title.textContent = item.name;
+        desc.textContent = item.desc;
+        price.textContent = `$${item.price.toFixed(2)}`;
+        btn.addEventListener('click', () => addToCart(item.id));
+        menuList.appendChild(tpl);
+      });
+    }
+
+    function addToCart(id) {
+      const found = cart.find(c => c.id === id);
+      if (found) {
+        found.qty += 1;
+      } else {
+        const menuItem = menu.find(m => m.id === id);
+        cart.push({ ...menuItem, qty: 1 });
+      }
+      showToast('Added to cart');
+      updateCart();
+    }
+
+    function updateCart() {
+      cartItems.innerHTML = '';
+      if (cart.length === 0) {
+        cartItems.innerHTML = '<div class="text-sm text-gray-400">Cart is empty. Add items to begin.</div>';
+      } else {
+        cart.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between p-2 bg-white rounded-md border';
+          row.innerHTML = `
+            <div class="flex items-center gap-3">
+              <img src="${item.img}" alt="${item.name}" class="w-12 h-10 object-cover rounded-md">
+              <div>
+                <div class="text-sm font-medium text-gray-800">${item.name}</div>
+                <div class="text-xs text-gray-500">$${item.price.toFixed(2)}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button class="qtyBtn text-gray-500 px-2 py-1 rounded hover:bg-gray-100" data-action="dec">-</button>
+              <div class="text-sm font-medium">${item.qty}</div>
+              <button class="qtyBtn text-gray-500 px-2 py-1 rounded hover:bg-gray-100" data-action="inc">+</button>
+              <div class="text-sm font-semibold ml-3">$${(item.price * item.qty).toFixed(2)}</div>
+            </div>
+          `;
+          // attach listeners to qty buttons
+          row.querySelectorAll('.qtyBtn').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const action = btn.getAttribute('data-action');
+              if (action === 'inc') item.qty++;
+              if (action === 'dec') item.qty--;
+              if (item.qty <= 0) cart = cart.filter(c => c.id !== item.id);
+              updateCart();
+            });
+          });
+          cartItems.appendChild(row);
+        });
+      }
+      const subtotal = cart.reduce((s, i) => s + i.price * i.qty, 0);
+      const total = subtotal > 0 ? subtotal + DELIVERY_FEE : 0;
+      subtotalEl.textContent = `$${subtotal.toFixed(2)}`;
+      deliveryFeeEl.textContent = subtotal > 0 ? `$${DELIVERY_FEE.toFixed(2)}` : '$0.00';
+      totalEl.textContent = `$${total.toFixed(2)}`;
+      modalTotal.textContent = `$${total.toFixed(2)}`;
+      cartCount.textContent = cart.reduce((s, i) => s + i.qty, 0);
+    }
+
+    function clearCart() {
+      cart = [];
+      updateCart();
+    }
+
+    function openModal() {
+      if (cart.length === 0) {
+        showToast('Add items to your cart before checkout', true);
+        return;
+      }
+      checkoutModal.classList.remove('hidden');
+      checkoutModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModalFunc() {
+      checkoutModal.classList.add('hidden');
+      checkoutModal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function showToast(message, warn = false) {
+      toast.textContent = message;
+      toast.style.backgroundColor = warn ? '#f97316' : '#16a34a';
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2200);
+    }
+
+    // Order submission (simulated)
+    orderForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const data = new FormData(orderForm);
+      const order = {
+        name: data.get('name'),
+        phone: data.get('phone'),
+        address: data.get('address'),
+        payment: data.get('payment'),
+        notes: data.get('notes'),
+        items: [...cart],
+        total: modalTotal.textContent
+      };
+      // Simulate network delay
+      showToast('Placing your order...');
+      setTimeout(() => {
+        clearCart();
+        closeModalFunc();
+        orderForm.reset();
+        showToast(`Order placed! Thank you, ${order.name || 'guest'}.`);
+      }, 900);
+    });
+
+    // Attach UI events
+    openCheckout.addEventListener('click', openModal);
+    checkoutQuick.addEventListener('click', openModal);
+    orderNowBtn.addEventListener('click', () => {
+      window.scrollBy({ top: 200, behavior: 'smooth' });
+    });
+    closeModal.addEventListener('click', closeModalFunc);
+    modalCancel.addEventListener('click', closeModalFunc);
+    cartButton.addEventListener('click', () => {
+      cartItems.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      cartButton.classList.add('animate-pulse');
+      setTimeout(() => cartButton.classList.remove('animate-pulse'), 600);
+    });
+    clearCartBtn.addEventListener('click', () => { clearCart(); showToast('Cart cleared'); });
+
+    // Initial render
+    renderMenu();
+    updateCart();
+  </script>
+</body>
+</html>
